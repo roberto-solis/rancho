@@ -403,7 +403,10 @@ class Lista {
         let classe = "c " + (c.classe || "");
         if (c.campo === this.cfg.campoTitulo) classe += " m-titulo";
         if (c.campo === this.cfg.campoValor) classe += " m-valor";
-        linha.append(el("span", classe, c.texto ? c.texto(l) : String(l[c.campo] ?? "")));
+        const celula = el("span", classe, c.texto ? c.texto(l) : String(l[c.campo] ?? ""));
+        const etiqueta = c.etiqueta && c.etiqueta(l);
+        if (etiqueta) celula.append(el("span", "etiqueta", etiqueta));
+        linha.append(celula);
       }
       linha.append(el("span", "c-info", this.cfg.info(l)));
       this.corpo.append(linha);
@@ -1503,17 +1506,20 @@ function criarListas() {
     return t === "despesa" || t === "débito" ? "neg" : t === "receita" || t === "crédito" ? "pos" : "";
   };
   const porData = (l) => l._dt;
+  // data futura: ainda não entra no saldo
+  const ehFuturo = (l) => !l._fixa && l._dt > chaveData(hoje());
+  const etiquetaFuturo = (l) => (ehFuturo(l) ? "⏳ ainda não entra no saldo" : "");
   listas.lanc = new Lista({
     id: "lanc-tabela", form: $("lanc-form"),
     colunas: [
       { campo: "data", titulo: "Data", classe: "centro", chave: porData },
       { campo: "pagador", titulo: "Sócio" },
       { campo: "tipo", titulo: "Tipo", classe: "centro cor" },
-      { campo: "descricao", titulo: "Descrição" },
+      { campo: "descricao", titulo: "Descrição", etiqueta: etiquetaFuturo },
       { campo: "valores", titulo: "Valor", classe: "dir cor forte", texto: (l) => valorTexto(l.valores), chave: (l) => l.valores },
     ],
     grade: "100px 160px 90px minmax(0, 1fr) 130px", campoTitulo: "descricao", campoValor: "valores",
-    classeLinha: corTipo, info: (l) => `${l.data.slice(0, 5)} · ${l.pagador} · ${l.tipo}`,
+    classeLinha: (l) => corTipo(l) + (ehFuturo(l) ? " futuro" : ""), info: (l) => `${l.data.slice(0, 5)} · ${l.pagador} · ${l.tipo}`,
     resumo: (l) => [l.descricao || "(sem descrição)", `${l.data} · ${l.pagador} · ${l.tipo} · ${valorTexto(l.valores)}`],
     vazio: "Nenhum lançamento neste período.", aoEditar: editarLanc, aoExcluir: excluirLanc,
   });
@@ -1538,12 +1544,13 @@ function criarListas() {
       { campo: "data", titulo: "Data", classe: "centro", chave: porData },
       { campo: "pagador", titulo: "Sócio / Alvo" },
       { campo: "tipo", titulo: "Tipo", classe: "centro cor" },
-      { campo: "descricao", titulo: "Descrição" },
+      { campo: "descricao", titulo: "Descrição", etiqueta: etiquetaFuturo },
       { campo: "valores", titulo: "Valor", classe: "dir cor forte",
         texto: (l) => (l._fixa ? brl(l._saldo) : valorTexto(l.valores)), chave: (l) => l.valores },
     ],
     grade: "106px 210px 80px minmax(0, 1fr) 130px", campoTitulo: "descricao", campoValor: "valores",
-    classeLinha: (l) => (l._fixa ? "saldo-inicial " + (l._saldo >= 0 ? "pos" : "neg") : corTipo(l)),
+    classeLinha: (l) => (l._fixa ? "saldo-inicial " + (l._saldo >= 0 ? "pos" : "neg")
+      : corTipo(l) + (ehFuturo(l) ? " futuro" : "")),
     info: (l) => (l._fixa ? `Saldo no início do período · ${l.data}` : `${l.data.slice(0, 5)} · ${l.pagador} · ${l.tipo}`),
     resumo: (l) => [l.descricao || "(sem descrição)", `${l.data} · ${l.pagador} · ${l.tipo} · ${valorTexto(l.valores)}`],
     vazio: "Nenhuma movimentação neste período.", aoEditar: editarFundo, aoExcluir: excluirFundo,

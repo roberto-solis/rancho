@@ -271,6 +271,13 @@ main { flex: 1; padding: 10px 12px 12px; min-height: 0; }
 .linha.pos > .c.cor { color: var(--sucesso); }
 .linha > .c-info { display: none; }
 .vazio { padding: 40px 16px; text-align: center; color: var(--muted); }
+/* data futura: ainda não entra no saldo */
+.linha.futuro { background: #F5F3FF !important; }
+.linha.futuro > .c, .linha.futuro > .c-info { color: #7C3AED !important; }
+.etiqueta {
+  display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 6px;
+  background: #EDE9FE; color: #6D28D9; font-size: 11.5px; font-weight: 600; white-space: nowrap;
+}
 .fab { display: none; }
 
 /* ---------------------------------------------------------------- acertos */

@@ -176,11 +176,11 @@ class Cadastro {
 
 // ---------------------------------------------------------------- saldos
 // Igual a Database.calcular_saldos: cada despesa/receita é dividida entre quem era sócio na
-// data dela, pelos percentuais em vigor naquela data. Lançamentos depois do fim do mês
-// corrente ficam de fora. Devolve {categoria: {sócio: reais}}.
+// data dela, pelos percentuais em vigor naquela data. Só entra o que tem data até hoje
+// (data futura entra sozinha quando chegar). Devolve {categoria: {sócio: reais}}.
 function calcularSaldos(linhas, cadastro, referencia = hoje()) {
   const nomes = cadastro.todos;
-  const limite = chaveData({ a: referencia.a, m: referencia.m, d: diasNoMes(referencia.a, referencia.m) });
+  const limite = chaveData(referencia);
   const conta = {};
   for (const c of CATEGORIAS) {
     conta[c] = {};
